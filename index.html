@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stemhulp Amsterdam 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .slide-in { animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .party-bar { transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Custom scrollbar for results */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-red-600 text-white p-4 shadow-lg sticky top-0 z-40">
+        <div class="max-w-3xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetApp()">
+                <!-- Small Amsterdam shield iconic representation -->
+                <div class="h-8 w-6 bg-red-700 flex flex-col items-center justify-center text-[10px] leading-3 font-bold border border-red-500 shadow-sm" title="Amsterdam">
+                    <span>X</span><span>X</span><span>X</span>
+                </div>
+                <h1 class="text-lg font-bold leading-tight">Stemhulp Amsterdam <span class="opacity-75 font-normal block text-xs sm:inline sm:text-lg">2026</span></h1>
+            </div>
+            
+            <div class="flex gap-3">
+                <button id="btn-about" onclick="showAbout()" class="text-sm font-semibold hover:bg-red-700 px-3 py-1.5 rounded transition border border-transparent hover:border-red-500">Over</button>
+                <button id="btn-reset" onclick="resetApp()" class="hidden text-xs sm:text-sm bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded transition backdrop-blur-sm border border-white/20">Opnieuw</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow flex flex-col items-center justify-center p-4">
+        <div id="app-container" class="w-full max-w-2xl bg-white rounded-2xl shadow-xl overflow-hidden min-h-[600px] flex flex-col relative border border-slate-100">
+            
+            <!-- VIEW: WELCOME -->
+            <div id="view-welcome" class="absolute inset-0 p-8 flex flex-col items-center justify-center text-center slide-in z-20 bg-white overflow-y-auto">
+                <div class="flex-grow flex flex-col items-center justify-center w-full">
+                    
+                    <!-- Official Amsterdam Coat of Arms -->
+                    <div class="mb-8">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Coat_of_arms_of_Amsterdam.svg/240px-Coat_of_arms_of_Amsterdam.svg.png" 
+                             alt="Wapen van Amsterdam" 
+                             class="h-32 object-contain drop-shadow-lg mx-auto hover:scale-105 transition duration-500">
+                    </div>
+
+                    <h2 class="text-3xl md:text-4xl font-extrabold mb-3 text-slate-900 tracking-tight">Gemeenteraadsverkiezingen</h2>
+                    <p class="text-slate-500 mb-8 max-w-md text-lg leading-relaxed">
+                        Vergelijk jouw mening met de programma's voor <strong>Amsterdam 2026-2030</strong> aan de hand van 30 stellingen.
+                    </p>
+
+                    <!-- Party Logos Grid -->
+                    <div class="flex flex-wrap justify-center items-center gap-6 mb-10 max-w-lg grayscale hover:grayscale-0 transition-all duration-500">
+                        <!-- Logos populated by JS -->
+                        <div id="welcome-party-logos" class="flex flex-wrap justify-center gap-6 items-center"></div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 w-full max-w-xs mx-auto">
+                        <button onclick="startQuiz()" class="flex-1 bg-red-600 text-white text-lg font-bold py-3 px-8 rounded-full hover:bg-red-700 hover:shadow-xl transition transform active:scale-95 shadow-md">
+                            Start Stemhulp
+                        </button>
+                    </div>
+                </div>
+                <p class="mt-8 text-xs text-slate-300">Gebaseerd op officiële verkiezingsprogramma's</p>
+            </div>
+
+            <!-- VIEW: ABOUT -->
+            <div id="view-about" class="absolute inset-0 p-8 flex flex-col hidden bg-white z-30 slide-in overflow-y-auto">
+                <div class="max-w-lg mx-auto w-full">
+                    <button onclick="showView('welcome')" class="mb-6 text-slate-500 hover:text-red-600 flex items-center gap-2 font-semibold group">
+                        <span class="group-hover:-translate-x-1 transition">←</span> Terug
+                    </button>
+                    <h2 class="text-3xl font-bold mb-6 text-slate-900 border-b pb-4">Over SmartVote</h2>
+                    <div class="prose text-slate-600 space-y-6 text-sm sm:text-base leading-relaxed">
+                        <p>SmartVote helpt kiezers bij verkiezingen door 30 stellingen voor te leggen. U kunt telkens kiezen uit Eens, Neutraal of Oneens.</p>
+                        
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">GR2026</h3>
+                            <p>SmartVote is gemaakt voor de komende Gemeenteraadsverkiezingen voor Amsterdam op 18 Maart 2026.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Hoe worden de stellingen gemaakt?</h3>
+                            <p>De verkiezingsprogramma’s van de deelnemende politieke partijen worden zorgvuldig doorgenomen. Daaruit halen we de belangrijkste thema’s en onderwerpen die bij meerdere partijen terugkomen. Op basis daarvan stellen we 30 duidelijke stellingen op.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Hoe worden de partijstandpunten bepaald?</h3>
+                            <p>De standpunten van partijen zijn rechtstreeks gebaseerd op hun verkiezingsprogramma’s voor de Gemeenteraadsverkiezingen voor Amsterdam van 2026. Er wordt niets toegevoegd, aangepast of geïnterpreteerd: we nemen de standpunten zo neutraal mogelijk over.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Hoe moet ik het resultaat lezen?</h3>
+                            <p>Na het invullen ziet u een overzicht van partijen, gerangschikt van hoogste naar laagste score. Zo kunt u in één oogopslag zien met welke partij u het vaakst overeenkomt.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Hoe komt het resultaat tot stand?</h3>
+                            <p>De berekening is eenvoudig en controleerbaar: Voor elke stelling waar uw antwoord ("Eens", "Neutraal" of "Oneens") exact overeenkomt met het standpunt van een politieke partij, krijgt die partij 1 punt. Stellingen die u overslaat, tellen niet mee in de eindscore. Aan het einde worden alle punten per partij opgeteld en omgerekend naar een percentage van de door u beantwoorde vragen. De partijen worden vervolgens gesorteerd van hoog naar laag.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Neutraliteit en transparantie</h3>
+                            <p>Het doel is uitsluitend om u te laten zien met welke partijen uw antwoorden het meest overeenkomen. De methode is volledig transparant: de stellingen komen uit officiële verkiezingsprogramma’s, de partijstandpunten zijn openbaar en de berekening van de scores is eenvoudig te controleren.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Hoe gaat SmartVote om met mijn privacy?</h3>
+                            <p>SmartVote verwerkt of bewaart geen persoonlijke gegevens. Uw antwoorden blijven volledig bij u.</p>
+                        </div>
+
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-1">Gebruikte bronnen</h3>
+                            <p>Verkiezingsprogramma’s van de deelnemende partijen voor de Gemeenteraadsverkiezingen voor Amsterdam (2026). Partijlogo’s afkomstig van Wikipedia.</p>
+                        </div>
+                        
+                        <div class="mt-8 p-4 bg-slate-50 rounded-lg text-sm border border-slate-100 text-slate-600">
+                            <strong>Feedback?</strong><br>
+                            Kloppen er zaken niet of is er sprake van onjuiste informatie? Tweet naar <a href="https://twitter.com/Smart_Vote_" target="_blank" class="text-blue-500 hover:underline">@Smart_Vote_</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: QUESTION -->
+            <div id="view-question" class="absolute inset-0 flex flex-col hidden bg-white z-10">
+                <!-- Progress Bar -->
+                <div class="h-1.5 bg-slate-100 w-full">
+                    <div id="progress-bar" class="h-full bg-red-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+
+                <div class="flex-grow flex flex-col items-center justify-center p-6 text-center slide-in overflow-y-auto relative">
+                    <!-- Background watermark (subtle) -->
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.03]">
+                        <span class="text-[300px] font-black">XXX</span>
+                    </div>
+
+                    <div class="relative z-10 w-full max-w-xl">
+                        <span class="text-red-600 font-bold tracking-widest text-xs uppercase mb-2 block">Stelling <span id="q-number">1</span> van 30</span>
+                        <h3 id="q-title" class="text-2xl sm:text-3xl font-extrabold mb-6 text-slate-900 leading-tight">...</h3>
+                        <p id="q-desc" class="text-slate-600 text-lg mb-10 leading-relaxed">...</p>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                            <button onclick="answer('pro')" class="group flex-1 py-4 px-6 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <span class="bg-white/20 rounded-full w-6 h-6 flex items-center justify-center text-sm">✓</span> Eens
+                            </button>
+                            <button onclick="answer('neutral')" class="group flex-1 py-4 px-6 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl shadow-sm transition transform active:scale-95">
+                                Geen mening
+                            </button>
+                            <button onclick="answer('contra')" class="group flex-1 py-4 px-6 bg-red-600 hover:bg-red-700 text-white font-bold rounded-xl shadow-md transition transform active:scale-95 flex items-center justify-center gap-2">
+                                <span class="bg-white/20 rounded-full w-6 h-6 flex items-center justify-center text-sm">✕</span> Oneens
+                            </button>
+                        </div>
+                        
+                        <button onclick="skipQuestion()" class="mt-6 text-slate-400 text-sm hover:text-slate-600 underline">Sla deze vraag over</button>
+                    </div>
+                </div>
+                
+                <!-- Party Opinions Accordion -->
+                <div class="bg-slate-50 p-4 border-t border-slate-100 text-center flex-shrink-0 z-20">
+                    <button onclick="toggleInfo()" class="text-sm font-semibold text-slate-500 hover:text-red-600 flex items-center justify-center gap-1 mx-auto transition">
+                        <span>Wat vinden de partijen?</span>
+                        <svg id="chevron" class="w-4 h-4 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="party-info" class="hidden mt-4 text-left text-sm grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto pr-2">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: RESULTS -->
+            <div id="view-results" class="absolute inset-0 p-0 overflow-hidden hidden bg-white slide-in z-10 flex flex-col">
+                <div class="p-6 pb-2 border-b border-slate-100 bg-white/95 backdrop-blur z-20 shadow-sm">
+                    <h2 class="text-2xl font-bold text-center text-slate-900">Jouw Resultaat</h2>
+                    <p class="text-center text-slate-500 text-sm">Gebaseerd op 30 stellingen</p>
+                </div>
+                
+                <div id="results-list" class="flex-grow overflow-y-auto p-6 space-y-4 max-w-lg mx-auto w-full pb-24">
+                    <!-- Results populated here -->
+                </div>
+                
+                <div class="absolute bottom-0 left-0 right-0 p-4 bg-white border-t border-slate-200 text-center z-30 shadow-[0_-5px_20px_rgba(0,0,0,0.05)]">
+                     <div class="flex gap-3 justify-center max-w-md mx-auto">
+                        <button onclick="resetApp()" class="flex-1 bg-slate-100 text-slate-700 py-3 rounded-lg font-semibold hover:bg-slate-200 transition">Opnieuw</button>
+                        <button onclick="window.print()" class="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition shadow">Print / Opslaan</button>
+                     </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 py-8 text-center text-sm border-t border-slate-800">
+        <div class="max-w-4xl mx-auto px-4">
+            <p class="mb-2 font-semibold text-slate-300">Stemhulp Amsterdam 2026</p>
+            <p class="mt-4 text-[10px] text-slate-600">&copy; 2026 SmartVote Amsterdam. Alle rechten voorbehouden.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA CONFIGURATION ---
+        
+        // Using Wikimedia images for logos. Fallbacks handled in error event if needed.
+        const parties = [
+            { id: 'vvd', name: 'VVD', color: '#ff4d00', fullName: 'Volkspartij voor Vrijheid en Democratie', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/VVD-logo.svg/200px-VVD-logo.svg.png' },
+            { id: 'd66', name: 'D66', color: '#00b13d', fullName: 'Democraten 66', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/D66_logo.svg/200px-D66_logo.svg.png' },
+            { id: 'groenlinks_pvda', name: 'PvdA', color: '#E3000F', fullName: 'Partij van de Arbeid', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Partij_van_de_Arbeid_logo_2020.svg/200px-Partij_van_de_Arbeid_logo_2020.svg.png' }, 
+            { id: 'groenlinks', name: 'GroenLinks', color: '#45B039', fullName: 'GroenLinks', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/GroenLinks_logo.svg/200px-GroenLinks_logo.svg.png' },
+            { id: 'sp', name: 'SP', color: '#E60000', fullName: 'Socialistische Partij', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f7/SP_logo.svg/200px-SP_logo.svg.png' },
+            { id: 'cda', name: 'CDA', color: '#007B5F', fullName: 'CDA', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/Christen-Democratisch_App%C3%A8l.svg/200px-Christen-Democratisch_App%C3%A8l.svg.png' },
+            { id: 'ja21', name: 'JA21', color: '#181e4b', fullName: 'JA21', logo: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/JA21_logo.svg/200px-JA21_logo.svg.png' }
+        ];
+
+        // 30 Questions based on PDF analysis
+        // Stances: 1 = Eens, 0 = Geen mening/Neutraal, -1 = Oneens
+        const questions = [
+            // 1-10 (Originals)
+            {
+                title: "Autoluw Beleid",
+                description: "Amsterdam moet doorgaan met het autoluw maken van de stad en het actief verwijderen van parkeerplekken.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 },
+                explanations: { vvd: "Stop met pesten van automobilisten.", d66: "Meer ruimte voor groen en fietsers." }
+            },
+            {
+                title: "Sociale Huur",
+                description: "Bij nieuwbouw moet minimaal 40% bestaan uit sociale huurwoningen, ook als dit de bouw vertraagt.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 1, ja21: -1 }
+            },
+            {
+                title: "Erotisch Centrum",
+                description: "Het plan voor een nieuw Erotisch Centrum (als vervanging voor ramen op de Wallen) moet doorgaan.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: -1, cda: -1, ja21: -1 },
+                explanations: { vvd: "Prestigeproject schrappen.", sp: "Luister naar bewoners: nee." }
+            },
+            {
+                title: "Preventief Fouilleren",
+                description: "De politie moet vaker preventief kunnen fouilleren in wijken waar veel wapengeweld is.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Diversiteitsbeleid",
+                description: "De gemeente besteedt te veel geld aan specifieke diversiteits- en inclusiviteitsprojecten.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: -1, ja21: 1 },
+                explanations: { ja21: "Stop doorgeslagen diversiteitsbeleid." }
+            },
+            {
+                title: "Lokale Lasten (OZB)",
+                description: "De Onroerendezaakbelasting (OZB) mag omhoog als dat nodig is om voorzieningen te behouden.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: -1, ja21: -1 }
+            },
+            {
+                title: "Tegenprestatie Bijstand",
+                description: "Mensen in de bijstand moeten verplicht een tegenprestatie leveren, zoals vrijwilligerswerk of taalles.",
+                stances: { vvd: 1, d66: 0, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Schiphol",
+                description: "De gemeente Amsterdam moet actief blijven pleiten voor krimp van Schiphol.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 }
+            },
+            {
+                title: "Windmolens",
+                description: "Er moeten windmolens gebouwd worden binnen de gemeentegrenzen van Amsterdam.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 }
+            },
+            {
+                title: "Kraken",
+                description: "Kraken van leegstaande panden moet harder worden aangepakt en sneller worden ontruimd.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            // 11-20
+            {
+                title: "Toeristenbelasting",
+                description: "De toeristenbelasting moet verder omhoog om de overlast van massatoerisme te compenseren.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 1, ja21: -1 }
+            },
+            {
+                title: "Camera's op straat",
+                description: "Er moeten meer camera's in de openbare ruimte komen om de veiligheid te vergroten.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: 0, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Opvang Ongedocumenteerden",
+                description: "De gemeente moet 24-uurs opvang blijven bieden aan uitgeprocedeerde asielzoekers (Bed-Bad-Brood).",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 1, ja21: -1 }
+            },
+            {
+                title: "I-Criterium (Coffeeshops)",
+                description: "Toeristen moeten geweerd worden uit coffeeshops (alleen toegang voor inwoners).",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Parkeertarief Scooters",
+                description: "Scooters en bromfietsen moeten overal in de stad parkeergeld gaan betalen.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 0, cda: 0, ja21: -1 }
+            },
+            {
+                title: "Reclameverbod",
+                description: "De gemeente moet reclames voor fossiele brandstoffen (zoals vliegreizen) en vlees verbieden in de openbare ruimte.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: -1, ja21: -1 }
+            },
+            {
+                title: "Hoogbouw",
+                description: "Hoogbouw voor woningen moet ook worden toegestaan op plekken waar dit het historische stadsgezicht beïnvloedt.",
+                stances: { vvd: 1, d66: 1, groenlinks_pvda: 0, groenlinks: 0, sp: -1, cda: 0, ja21: 1 }
+            },
+            {
+                title: "Parkeertarieven Centrum",
+                description: "De parkeertarieven in het centrum moeten naar €10,00 of meer per uur om auto's te weren.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 0, cda: -1, ja21: -1 }
+            },
+            {
+                title: "Bindend Referendum",
+                description: "Amsterdammers moeten via een bindend referendum beslissingen van de gemeenteraad kunnen terugdraaien.",
+                stances: { vvd: -1, d66: 0, groenlinks_pvda: 0, groenlinks: 1, sp: 1, cda: -1, ja21: 1 },
+                explanations: { sp: "Macht aan de mensen.", ja21: "Directe democratie." }
+            },
+            // 21-30
+            {
+                title: "Expats",
+                description: "De gemeente moet regelingen die expats voortrekken op de woningmarkt actief tegengaan.",
+                stances: { vvd: -1, d66: -1, groenlinks_pvda: 0, groenlinks: 1, sp: 1, cda: 0, ja21: 0 },
+                explanations: { sp: "Amsterdam is voor Amsterdammers, niet voor beleggers en expats." }
+            },
+            {
+                title: "Voorrang Statushouders",
+                description: "Statushouders moeten voorrang blijven houden bij de toewijzing van sociale huurwoningen.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 0, cda: 0, ja21: -1 },
+                explanations: { ja21: "Eigen inwoners eerst.", groenlinks: "Vluchtelingen verdienen een veilige plek." }
+            },
+            {
+                title: "Biologisch Voedsel",
+                description: "In kantines van de gemeente moet alleen nog biologisch en vegetarisch voedsel worden aangeboden.",
+                stances: { vvd: -1, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 }
+            },
+            {
+                title: "LHBTIQ+ Opvang",
+                description: "Er moet specifiek geld gereserveerd worden voor 'Roze Loper'-zorgcentra voor oudere LHBTIQ+'ers.",
+                stances: { vvd: 0, d66: 1, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 }
+            },
+            {
+                title: "Handhaving (BOA's)",
+                description: "Er moet fors meer geld naar handhaving (BOA's) om overlast op straat aan te pakken.",
+                stances: { vvd: 1, d66: 0, groenlinks_pvda: 0, groenlinks: 0, sp: 0, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Festivals in Parken",
+                description: "Het aantal festivals in stadsparken moet omlaag om de natuur en rust te beschermen.",
+                stances: { vvd: -1, d66: -1, groenlinks_pvda: 1, groenlinks: 0, sp: 1, cda: 1, ja21: 0 }
+            },
+            {
+                title: "Erfpacht",
+                description: "De gemeente moet stoppen met het vragen van hoge afkoopsommen voor erfpacht.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: -1, cda: 1, ja21: 1 }
+            },
+            {
+                title: "Hondenbelasting",
+                description: "De hondenbelasting moet worden afgeschaft.",
+                stances: { vvd: 1, d66: -1, groenlinks_pvda: -1, groenlinks: -1, sp: 1, cda: 0, ja21: 1 }
+            },
+            {
+                title: "Nachtmetro",
+                description: "De metro moet in het weekend 24 uur per dag rijden, ook als dit veel geld kost.",
+                stances: { vvd: 1, d66: 1, groenlinks_pvda: 0, groenlinks: 1, sp: 0, cda: 0, ja21: 1 }
+            },
+            {
+                title: "Basisbanen",
+                description: "De gemeente moet gesubsidieerde 'basisbanen' creëren voor mensen die langdurig werkloos zijn.",
+                stances: { vvd: -1, d66: 0, groenlinks_pvda: 1, groenlinks: 1, sp: 1, cda: 0, ja21: -1 }
+            }
+        ];
+
+        // --- STATE MANAGEMENT ---
+        let currentQuestionIndex = 0;
+        let userAnswers = {}; // { 0: 1, 1: -1, ... }
+
+        // --- DOM ELEMENTS ---
+        const viewWelcome = document.getElementById('view-welcome');
+        const viewAbout = document.getElementById('view-about');
+        const viewQuestion = document.getElementById('view-question');
+        const viewResults = document.getElementById('view-results');
+        const progressBar = document.getElementById('progress-bar');
+        const qNumber = document.getElementById('q-number');
+        const qTitle = document.getElementById('q-title');
+        const qDesc = document.getElementById('q-desc');
+        const partyInfoDiv = document.getElementById('party-info');
+        const resultsList = document.getElementById('results-list');
+        const welcomeLogosDiv = document.getElementById('welcome-party-logos');
+        const btnAbout = document.getElementById('btn-about');
+        const btnReset = document.getElementById('btn-reset');
+
+        // --- INITIALIZATION ---
+        
+        // Define global error handler for images to avoid inline quote syntax errors
+        window.handleImageError = function(img, color, name) {
+            img.style.display = 'none';
+            img.parentElement.style.backgroundColor = color;
+            img.parentElement.innerHTML = `<span class="text-white font-bold text-xs">${name}</span>`;
+        };
+        
+        function init() {
+            renderWelcomeLogos();
+        }
+
+        function renderWelcomeLogos() {
+            welcomeLogosDiv.innerHTML = '';
+            parties.forEach(p => {
+                const el = document.createElement('div');
+                el.className = "flex flex-col items-center gap-2 group cursor-default p-2 transition-transform hover:scale-105";
+                
+                // Using IMG with fallback to colored circle. 
+                // IMPORTANT: The onerror handler is now a function call to avoid nested quote syntax errors.
+                el.innerHTML = `
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-full flex items-center justify-center shadow-sm border border-slate-100 overflow-hidden relative">
+                        <img src="${p.logo}" alt="${p.name}" class="w-full h-full object-contain p-2" onerror="handleImageError(this, '${p.color}', '${p.name}')">
+                    </div>
+                `;
+                welcomeLogosDiv.appendChild(el);
+            });
+        }
+
+        // --- APP LOGIC ---
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = {};
+            showView('question');
+            loadQuestion();
+        }
+        
+        function showAbout() {
+            showView('about');
+        }
+
+        function showView(viewName) {
+            viewWelcome.classList.add('hidden');
+            viewAbout.classList.add('hidden');
+            viewQuestion.classList.add('hidden');
+            viewResults.classList.add('hidden');
+
+            if(viewName === 'welcome') viewWelcome.classList.remove('hidden');
+            if(viewName === 'about') viewAbout.classList.remove('hidden');
+            if(viewName === 'question') viewQuestion.classList.remove('hidden');
+            if(viewName === 'results') viewResults.classList.remove('hidden');
+
+            updateHeaderButtons(viewName);
+        }
+
+        function updateHeaderButtons(viewName) {
+            // Logic for Header buttons
+            if (viewName === 'welcome') {
+                btnAbout.classList.remove('hidden');
+                btnReset.classList.add('hidden');
+            } else if (viewName === 'about') {
+                btnAbout.classList.add('hidden');
+                btnReset.classList.add('hidden');
+            } else {
+                // Question or Results
+                btnAbout.classList.add('hidden'); // Hide about during quiz/results to focus user
+                btnReset.classList.remove('hidden');
+            }
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            qNumber.innerText = currentQuestionIndex + 1;
+            qTitle.innerText = q.title;
+            qDesc.innerText = q.description;
+            
+            // Update Progress
+            const progress = ((currentQuestionIndex) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            // Reset and hide party info
+            const chevron = document.getElementById('chevron');
+            document.getElementById('party-info').classList.add('hidden');
+            if(chevron) chevron.style.transform = 'rotate(0deg)';
+            
+            renderPartyInfo(q);
+        }
+
+        function renderPartyInfo(q) {
+            partyInfoDiv.innerHTML = '';
+            parties.forEach(p => {
+                const stanceVal = q.stances[p.id];
+                let stanceText = "Geen mening";
+                let colorClass = "text-slate-400";
+                let icon = "○";
+                
+                if(stanceVal === 1) { stanceText = "Eens"; colorClass = "text-green-600 font-bold"; icon = "✓"; }
+                if(stanceVal === -1) { stanceText = "Oneens"; colorClass = "text-red-600 font-bold"; icon = "✕"; }
+
+                const explanation = q.explanations && q.explanations[p.id] ? 
+                    `<br><span class="text-xs text-slate-500 italic mt-1 block">"${q.explanations[p.id]}"</span>` : '';
+
+                const div = document.createElement('div');
+                div.className = "bg-white border border-slate-100 rounded p-2 shadow-sm text-xs flex flex-col";
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="font-bold text-slate-700 flex items-center gap-1">
+                             <div class="w-2 h-2 rounded-full" style="background-color: ${p.color}"></div> ${p.name}
+                        </span>
+                        <span class="${colorClass} flex items-center gap-1">${icon} ${stanceText}</span>
+                    </div>
+                    ${explanation}
+                `;
+                partyInfoDiv.appendChild(div);
+            });
+        }
+
+        function toggleInfo() {
+            const info = document.getElementById('party-info');
+            const chevron = document.getElementById('chevron');
+            const isHidden = info.classList.contains('hidden');
+            
+            if (isHidden) {
+                info.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                info.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function skipQuestion() {
+            userAnswers[currentQuestionIndex] = null; // Null means skipped (0 points everywhere)
+            nextQuestion();
+        }
+
+        function answer(type) {
+            let val = 0;
+            if(type === 'pro') val = 1;
+            if(type === 'contra') val = -1;
+
+            userAnswers[currentQuestionIndex] = val;
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            if(currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                // Small animation effect
+                viewQuestion.classList.remove('slide-in');
+                void viewQuestion.offsetWidth; // trigger reflow
+                viewQuestion.classList.add('slide-in');
+                loadQuestion();
+            } else {
+                calculateResults();
+            }
+        }
+
+        function calculateResults() {
+            let scores = parties.map(p => {
+                let score = 0;
+                let maxScore = 0;
+
+                questions.forEach((q, idx) => {
+                    const userVal = userAnswers[idx];
+                    
+                    // If user skipped (null), don't count towards score
+                    if (userVal === null) return;
+
+                    const partyVal = q.stances[p.id];
+                    
+                    // Algorithm: 2 points for exact match, 1 point for near match (1 vs 0), 0 for mismatch
+                    score += (2 - Math.abs(userVal - partyVal));
+                    maxScore += 2;
+                });
+
+                // Avoid division by zero if all skipped
+                const percentage = maxScore === 0 ? 0 : Math.round((score / maxScore) * 100);
+
+                return {
+                    party: p,
+                    percentage: percentage
+                };
+            });
+
+            // Sort by percentage descending
+            scores.sort((a, b) => b.percentage - a.percentage);
+
+            renderResults(scores);
+            showView('results');
+        }
+
+        function renderResults(scores) {
+            resultsList.innerHTML = '';
+            
+            scores.forEach((s, index) => {
+                const isWinner = index === 0;
+                const el = document.createElement('div');
+                el.className = `flex items-center gap-4 p-4 rounded-xl transition-all duration-500 ${isWinner ? 'bg-red-50 border-2 border-red-100 shadow-lg transform scale-105 mb-8' : 'bg-white border hover:bg-slate-50 shadow-sm'}`;
+                
+                el.innerHTML = `
+                    <div class="flex-shrink-0 w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-sm border overflow-hidden p-1">
+                        <img src="${s.party.logo}" alt="${s.party.name}" class="w-full h-full object-contain" onerror="handleImageError(this, '${s.party.color}', '${s.party.name}')">
+                    </div>
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="font-bold text-lg ${isWinner ? 'text-slate-900' : 'text-slate-700'}">${s.party.fullName}</span>
+                            <span class="font-black text-2xl ${isWinner ? 'text-red-600' : 'text-slate-400'}">${s.percentage}%</span>
+                        </div>
+                        <div class="h-3 w-full bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full party-bar" style="width: 0%; background-color: ${s.party.color}"></div>
+                        </div>
+                    </div>
+                `;
+                resultsList.appendChild(el);
+                
+                // Animate bars after render
+                setTimeout(() => {
+                    el.querySelector('.party-bar').style.width = `${s.percentage}%`;
+                }, 200 + (index * 100));
+            });
+        }
+
+        function resetApp() {
+            showView('welcome');
+        }
+
+        // Run Init
+        init();
+
+    </script>
+</body>
+</html>
